@@ -1,58 +1,76 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.dexscreener.com; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ClearBid. Check before you bid.</title>
-<style>
-:root{--bg:#070b16;--card:#101830;--card2:#0c1329;--line:#24335c;--txt:#eef2ff;--mut:#9fb0d0;--blue:#0052ff;--grn:#22c55e;--red:#ef4444}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,sans-serif}
-.wrap{max-width:1080px;margin:auto;padding:28px 18px 70px}
-h1{font-size:44px;line-height:1.05;margin:8px 0}h2{margin:34px 0 12px;font-size:24px}h3{margin:0 0 6px}
-.kicker{color:#7aa2ff;font-weight:700;letter-spacing:.14em;font-size:13px}
-.sub{color:var(--mut);max-width:760px;font-size:18px}
-.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800}
-.safe,.live{background:#052e16;color:#4ade80}.watch,.seed{background:#3a2a05;color:#fbbf24}.trap{background:#3b0a0a;color:#f87171}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card p{color:var(--mut);margin:8px 0}.nums{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
-.num b{display:block;font-size:20px}.num span{color:var(--mut);font-size:12px}
-button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
-button.danger{background:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
-input{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;width:100%}
-label{color:var(--mut);font-size:13px;display:block;margin:10px 0 4px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.row{grid-template-columns:1fr}h1{font-size:34px}}
-.why{background:var(--card2);border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;margin:12px 0}
-.why p{margin:6px 0}.small{font-size:13px;color:var(--mut)}
-table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
-.verdict{font-size:28px;font-weight:900}.verdict.CLEAR{color:#4ade80}.verdict.BLOCK{color:#f87171}
-.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
-footer{color:var(--mut);margin-top:44px;font-size:14px}
-</style></head><body><div class="wrap">
-<div class="kicker">CLEARBID · BASE STOCKS MAXXING · AGENTIC STOCK FINANCE</div>
+<style>:root{--bg:#f7f8fa;--surface:#fff;--ink:#0b1220;--mut:#5b6472;--line:#e3e7ee;--blue:#0052ff;--blue-d:#0040cc;--grn:#067647;--grn-bg:#ecfdf3;--amb:#b54708;--amb-bg:#fffaeb;--red:#b42318;--red-bg:#fef3f2;--radius:16px;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:auto;padding:0 20px 72px}
+header{padding:56px 0 8px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:18px}
+.kicker{color:var(--blue);font-weight:700;letter-spacing:.12em;font-size:12px;text-transform:uppercase;margin-top:34px}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.04;letter-spacing:-.02em;margin:10px 0 14px}
+.sub{color:var(--mut);max-width:720px;font-size:18px;margin:0}
+.feed{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:26px;letter-spacing:-.01em}.stat span{color:var(--mut);font-size:13px}
+h2{margin:44px 0 6px;font-size:24px;letter-spacing:-.01em}.lede{color:var(--mut);margin:0 0 16px;max-width:760px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;vertical-align:middle}
+.safe,.live{background:var(--grn-bg);color:var(--grn)}.watch,.seed{background:var(--amb-bg);color:var(--amb)}.trap{background:var(--red-bg);color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card h3{margin:0;font-size:20px}.card p{color:var(--mut);margin:8px 0}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;padding:14px 0;border-block:1px solid var(--line)}
+.num b{display:block;font-size:18px}.num span{color:var(--mut);font-size:12px}
+button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font:inherit;font-size:15px}
+button:hover{background:var(--blue-d)}button.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+button.ghost:hover{background:#eef2f7}button.danger{background:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid rgba(0,82,255,.45);outline-offset:2px}
+input{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;width:100%;font:inherit}
+label{color:var(--mut);font-size:13px;font-weight:600;display:block;margin:14px 0 5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.oracle-row{display:grid;grid-template-columns:1fr auto;gap:12px}
+@media(max-width:720px){.row,.oracle-row{grid-template-columns:1fr}.nums{grid-template-columns:repeat(2,1fr)}header{padding-top:36px}}
+.why{background:#f2f6ff;border-radius:12px;padding:14px 16px;margin:12px 0}.why p{margin:7px 0;color:#24304a}.why b{color:var(--ink)}
+.small{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.verdict{font-size:30px;font-weight:900;letter-spacing:-.01em}.verdict.CLEAR{color:var(--grn)}.verdict.BLOCK{color:var(--red)}
+.mono{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;word-break:break-all}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:20px;color:var(--mut);text-align:center}
+.skel{height:180px;border-radius:var(--radius);background:linear-gradient(100deg,#eceff4 40%,#f7f9fc 50%,#eceff4 60%);background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skel{animation:none}html{scroll-behavior:auto}}
+footer{color:var(--mut);margin-top:52px;font-size:14px;border-top:1px solid var(--line);padding-top:20px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}</style></head><body><div class="wrap">
+<header><div class="brand"><span class="mark" aria-hidden="true">✓</span> ClearBid</div><div class="kicker">Base Stocks Maxxing · Agentic Stock Finance</div>
 <h1>Check before you bid.</h1>
 <p class="sub">A research agent for tokenised stocks that explains every pick in plain words, an oracle that verifies the contract before any trade, and guardrails that refuse traps. Alerts, not orders. You approve everything. Paper only, no keys, no real funds.</p>
-<p><span id="feedBadge" class="pill seed">LOADING FEEDS</span> <span id="feedNote" class="small"></span></p>
-<h2>Your mandate</h2>
+<div class="feed" aria-live="polite"><span id="feedBadge" class="pill seed">LOADING FEEDS</span> <span id="feedNote" class="small">Checking live feeds.</span></div></header>
+<div class="stats" aria-label="Live coverage">
+<div class="stat"><b id="stTotal">…</b><span>tokenised stocks checked</span></div>
+<div class="stat"><b id="stNav">…</b><span>with official NAV price</span></div>
+<div class="stat"><b id="stCg">…</b><span>priced by CoinGecko</span></div>
+<div class="stat"><b>5</b><span>oracle checks per contract</span></div></div>
+<h2>Your mandate</h2><p class="lede">Set the limits first. The agent works inside them or not at all.</p>
 <div class="card"><div class="row">
-<div><label>Per trade cap, USD</label><input id="cap" type="number" value="500" min="10">
-<label>Daily cap, USD</label><input id="daily" type="number" value="1000" min="10"></div>
-<div><label>Allowlist, comma separated. Empty means all.</label><input id="allow" placeholder="NVDAc, AAPLc, GOOGLc">
-<label>Kill switch</label><button id="kill" class="danger">Kill switch: OFF</button>
+<div><label for="cap">Per trade cap, USD</label><input id="cap" type="number" value="500" min="10">
+<label for="daily">Daily cap, USD</label><input id="daily" type="number" value="1000" min="10"></div>
+<div><label for="allow">Allowlist, comma separated. Empty means all.</label><input id="allow" placeholder="NVDAc, AAPLc, GOOGLc">
+<label for="kill">Kill switch</label><button id="kill" class="danger">Kill switch: OFF</button>
 <p class="small">The agent proposes. Only you approve. The kill switch stops every proposal instantly.</p></div>
 </div></div>
 <h2>Ranked picks, with the why</h2>
-<p class="small">Ranked by discount to official value, pool depth, pending dividend or split, supply growth since your first visit, and value freshness. A ranking heuristic, not a price prediction. No why, no suggestion.</p>
-<div id="picks" class="grid"></div>
-<h2>Pre-trade oracle</h2>
+<p class="lede">Ranked by discount to official value, pool depth, pending dividend or split, supply growth since your first visit, and value freshness. A ranking heuristic, not a price prediction. No why, no suggestion.</p>
+<div id="picks" class="grid" aria-live="polite"><div class="skel" aria-label="Loading ranked picks"></div><div class="skel"></div><div class="skel"></div></div>
+<h2>Pre-trade oracle</h2><p class="lede">Verify any contract before money moves.</p>
 <div class="card">
 <p class="small">Paste a contract address or symbol. Copycat tokens share tickers with real ones. The oracle checks the official Coinbase list, pause state, multiplier, official value age and safe size.</p>
-<div class="row"><input id="q" placeholder="0x... or NVDAc"><button id="check">Run oracle check</button></div>
-<p><button class="ghost" id="demoCopycat">Try a copycat address</button> <button class="ghost" id="demoReal">Try canonical NVDAc</button></p>
-<div id="verdict"></div></div>
-<h2>Paper track record</h2>
+<div class="oracle-row"><input id="q" aria-label="Contract address or symbol" placeholder="0x... or NVDAc"><button id="check">Run oracle check</button></div>
+<div class="actions"><button class="ghost" id="demoCopycat">Try a copycat address</button> <button class="ghost" id="demoReal">Try canonical NVDAc</button></div>
+<div id="verdict" aria-live="polite"><p class="empty">No check run yet. Paste a contract above, or try a demo.</p></div></div>
+<h2>Paper track record</h2><p class="lede">Proof before real money.</p>
 <div class="card"><p class="small">Starts today, in your browser. No backtest claims, no cherry picking. Approved picks are paper positions marked against official value. Losses stay on screen.</p>
 <div id="paper"></div></div>
-<h2>Audit log</h2>
-<div class="card"><div id="audit" class="small">No verdicts yet.</div>
+<h2>Audit log</h2><p class="lede">Every verdict and decision, hash chained.</p>
+<div class="card"><div id="audit" class="small"><p class="empty">No verdicts yet.</p></div>
 <p><button class="ghost" id="exportLog">Export audit JSON</button></p></div>
 <footer>Feeds: Coinbase Tokenized Stocks API for canonical contracts, multiplier, pause state, Chainlink NAV and corporate actions. DexScreener for pool price and depth. CoinGecko for independent market price, 24 hour change, volume and market cap, refreshed server side into data.json with source and fetched time, never from the browser and with no key on this page. NAV is the official tracked value of the share. Multiplier is how many shares one token represents. Liquidity is money in the pool. Research only, not financial advice. Tokenised stocks are certificates over custodied shares, not available to US users.</footer>
 </div>
@@ -107,7 +125,7 @@ tokens=all.map(t=>{const p=best[t.contract_address.toLowerCase()];const cgRow=cg
 return{...t,coingecko:cgRow&&typeof cgRow==="object"?cgRow:null,coingeckoFetchedAt:cg?cg.fetched_at:null,poolPrice:p&&Number.isFinite(+p.priceUsd)&&+p.priceUsd>0?+p.priceUsd:null,liquidityUsd:p&&Number.isFinite(p.liquidity?.usd)&&p.liquidity.usd>0?p.liquidity.usd:null,pendingAction:pending[t.symbol]||null,
 supplyGrowthPct:Number.isFinite(first[t.symbol])&&first[t.symbol]>0&&Number.isFinite(t.total_supply)?(t.total_supply-first[t.symbol])/first[t.symbol]*100:0};});
 if(!Object.keys(first).length)localStorage.setItem("clearbid_supply",JSON.stringify(seen));
-$("feedBadge").textContent="LIVE DATA";$("feedBadge").className="pill live";
+$("stTotal").textContent=all.length;$("stNav").textContent=nav.length;$("stCg").textContent=cg?cg.covered:"n/a";$("feedBadge").textContent="LIVE DATA";$("feedBadge").className="pill live";
 const fetched=d.fetched_at?new Date(d.fetched_at).toLocaleString():"unknown time";
 $("feedNote").textContent=all.length+" tokenised stocks from Coinbase, "+nav.length+" with Chainlink NAV, reference data fetched "+fetched+", pool depth live from DexScreener"+(cg?", CoinGecko priced market data for "+cg.covered+" of "+cg.total+" tokens fetched "+new Date(cg.fetched_at).toLocaleString():", no CoinGecko data in this snapshot")+".";}
 function render(){const m=mandate();
