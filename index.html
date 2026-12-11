@@ -54,7 +54,7 @@ footer{color:var(--mut);margin-top:44px;font-size:14px}
 <h2>Audit log</h2>
 <div class="card"><div id="audit" class="small">No verdicts yet.</div>
 <p><button class="ghost" id="exportLog">Export audit JSON</button></p></div>
-<footer>Feeds: Coinbase Tokenized Stocks API for canonical contracts, multiplier, pause state, Chainlink NAV and corporate actions. DexScreener for pool price and depth. NAV is the official tracked value of the share. Multiplier is how many shares one token represents. Liquidity is money in the pool. Research only, not financial advice. Tokenised stocks are certificates over custodied shares, not available to US users.</footer>
+<footer>Feeds: Coinbase Tokenized Stocks API for canonical contracts, multiplier, pause state, Chainlink NAV and corporate actions. DexScreener for pool price and depth. CoinGecko for independent market price, 24 hour change, volume and market cap, refreshed server side into data.json with source and fetched time, never from the browser and with no key on this page. NAV is the official tracked value of the share. Multiplier is how many shares one token represents. Liquidity is money in the pool. Research only, not financial advice. Tokenised stocks are certificates over custodied shares, not available to US users.</footer>
 </div>
 <script src="engine.js"></script>
 <script>
@@ -102,13 +102,14 @@ if(!/^0x[0-9a-f]{40}$/.test(addr))return;
 if(!best[addr]||(p.liquidity?.usd||0)>(best[addr].liquidity?.usd||0))best[addr]=p;});
 let first={};try{const f=JSON.parse(localStorage.getItem("clearbid_supply")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))first=f;}catch(e){}
 const seen={};
-tokens=all.map(t=>{const p=best[t.contract_address.toLowerCase()];if(Number.isFinite(t.total_supply)&&t.total_supply>0)seen[t.symbol]=t.total_supply;
-return{...t,poolPrice:p&&Number.isFinite(+p.priceUsd)&&+p.priceUsd>0?+p.priceUsd:null,liquidityUsd:p&&Number.isFinite(p.liquidity?.usd)&&p.liquidity.usd>0?p.liquidity.usd:null,pendingAction:pending[t.symbol]||null,
+const cg=d.coingecko&&typeof d.coingecko==="object"?d.coingecko:null;const cgBy=cg&&cg.by_contract&&typeof cg.by_contract==="object"?cg.by_contract:{};
+tokens=all.map(t=>{const p=best[t.contract_address.toLowerCase()];const cgRow=cgBy[t.contract_address.toLowerCase()];if(Number.isFinite(t.total_supply)&&t.total_supply>0)seen[t.symbol]=t.total_supply;
+return{...t,coingecko:cgRow&&typeof cgRow==="object"?cgRow:null,coingeckoFetchedAt:cg?cg.fetched_at:null,poolPrice:p&&Number.isFinite(+p.priceUsd)&&+p.priceUsd>0?+p.priceUsd:null,liquidityUsd:p&&Number.isFinite(p.liquidity?.usd)&&p.liquidity.usd>0?p.liquidity.usd:null,pendingAction:pending[t.symbol]||null,
 supplyGrowthPct:Number.isFinite(first[t.symbol])&&first[t.symbol]>0&&Number.isFinite(t.total_supply)?(t.total_supply-first[t.symbol])/first[t.symbol]*100:0};});
 if(!Object.keys(first).length)localStorage.setItem("clearbid_supply",JSON.stringify(seen));
 $("feedBadge").textContent="LIVE DATA";$("feedBadge").className="pill live";
 const fetched=d.fetched_at?new Date(d.fetched_at).toLocaleString():"unknown time";
-$("feedNote").textContent=all.length+" tokenised stocks from Coinbase, "+nav.length+" with Chainlink NAV, reference data fetched "+fetched+", pool depth live from DexScreener.";}
+$("feedNote").textContent=all.length+" tokenised stocks from Coinbase, "+nav.length+" with Chainlink NAV, reference data fetched "+fetched+", pool depth live from DexScreener"+(cg?", CoinGecko priced market data for "+cg.covered+" of "+cg.total+" tokens fetched "+new Date(cg.fetched_at).toLocaleString():", no CoinGecko data in this snapshot")+".";}
 function render(){const m=mandate();
 const ranked=tokens.filter(t=>t.nav_price).map(t=>({...t,now:Date.now()})).sort((a,b)=>E.score(b).total-E.score(a).total);
 $("picks").innerHTML=ranked.map(t=>{const w=E.whyCard(t,m);

@@ -65,4 +65,14 @@ t("audit chain verifies and detects tampering",()=>{
   assert.strictEqual(E.verifyAudit([a,{...b,result:"paper $9999"}]),false);
   assert.strictEqual(E.verifyAudit([a,{...b,at:"2020-01-01T00:00:00Z"}]),false);
   assert.strictEqual(E.verifyAudit("junk"),false);});
+t("whyCard includes CoinGecko market check with source",()=>{
+  const w=E.whyCard({...nvda,coingecko:{price_usd:127.94,change_24h_pct:0.98,volume_24h_usd:38842703,market_cap_usd:13837457},coingeckoFetchedAt:"2026-12-11T20:46:00Z"},{perTradeCap:500});
+  assert(w.whyNow.join(" ").includes("CoinGecko market check: $127.94"));
+  assert(w.whyNow.join(" ").includes("Source CoinGecko"));});
+t("whyCard states CoinGecko gap honestly",()=>{
+  const w=E.whyCard({...nvda,coingecko:null},{perTradeCap:500});
+  assert(w.risks.join(" ").includes("No CoinGecko market coverage"));});
+t("whyCard rejects hostile CoinGecko types",()=>{
+  const w=E.whyCard({...nvda,coingecko:{price_usd:"x",change_24h_pct:NaN,volume_24h_usd:-1}},{perTradeCap:500});
+  assert(!w.whyNow.join(" ").includes("NaN"));assert(w.risks.join(" ").includes("No CoinGecko"));});
 console.log(n+" tests passed");

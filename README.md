@@ -26,7 +26,7 @@ Every suggestion carries a why card: why this stock in plain words, why now with
 
 ## What is live and what is seed
 
-Live: Coinbase Tokenized Stocks API for canonical contracts, supply, multiplier, pause state, Chainlink NAV with timestamp, and corporate actions, refreshed server side into data.json because the API sends no CORS header for browsers. DexScreener pool price and depth are read live in the browser. The page rechecks every two minutes and shows the reference data fetched time.
+Live: Coinbase Tokenized Stocks API for canonical contracts, supply, multiplier, pause state, Chainlink NAV with timestamp, and corporate actions, refreshed server side into data.json because the API sends no CORS header for browsers. DexScreener pool price and depth are read live in the browser. CoinGecko market price, 24 hour change, volume and market cap are refreshed server side into data.json by scripts/fetch-coingecko.py, with source and fetched time shown on the page and in every why card. The CoinGecko key never enters this repo or the site. Coverage is honest: on 11 Dec 2026 CoinGecko priced all 13 ranked NAV tokens and 74 of 498 listed tokens. Tokens without CoinGecko coverage say so in their risk card instead of guessing. The page rechecks every two minutes and shows the reference data fetched time.
 Seed: only if a feed is blocked, a labelled snapshot of the 13 NAV tokens captured 11 Dec 2026 evening WAT, with real prices and depth from that moment.
 Paper: positions, approvals and money. ClearBid holds no keys, signs nothing, moves no funds.
 Supply growth is measured since your first visit and stored locally. It is not presented as market history.

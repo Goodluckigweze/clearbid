@@ -64,7 +64,16 @@
     if (t.pendingAction) whyNow.push("A " + String(t.pendingAction.description || "corporate action").toLowerCase() + " is announced and not yet applied. The multiplier will move, and most agents will misprice it.");
     if (num(t.supplyGrowthPct)) whyNow.push("Token supply grew " + t.supplyGrowthPct.toFixed(2) + "% since your first visit. New tokens are minted when demand arrives.");
     if (pos(t.liquidityUsd)) whyNow.push("Pool depth is $" + Math.round(t.liquidityUsd).toLocaleString() + ", so exiting a small position is realistic.");
+    const cg = t.coingecko && typeof t.coingecko === "object" ? t.coingecko : null;
+    if (cg && pos(cg.price_usd)) {
+      let line = "CoinGecko market check: $" + cg.price_usd.toFixed(2);
+      if (num(cg.change_24h_pct) !== null) line += ", " + (cg.change_24h_pct >= 0 ? "up " : "down ") + Math.abs(cg.change_24h_pct).toFixed(2) + "% in 24 hours";
+      if (pos(cg.volume_24h_usd)) line += ", $" + Math.round(cg.volume_24h_usd).toLocaleString() + " traded in 24 hours";
+      if (pos(cg.market_cap_usd)) line += ", market cap $" + Math.round(cg.market_cap_usd).toLocaleString();
+      whyNow.push(line + ". Source CoinGecko, fetched " + String(t.coingeckoFetchedAt || "with the reference data") + ".");
+    }
     const risks = [];
+    if (!cg || !pos(cg.price_usd)) risks.push("No CoinGecko market coverage for this token, so there is no independent price, volume or market cap check. Treat the pool price as unconfirmed.");
     if (label === "trap") risks.push("Risk label TRAP. " + (!t.nav_price ? "No official value feed, so cheap cannot be proven." : !pos(t.liquidityUsd) || t.liquidityUsd < 25000 ? "Pool is too thin. Selling could crash your own price." : "Official value is too old to trust."));
     if (age !== null && age > 24) risks.push("Official value is " + age.toFixed(1) + " hours old. US markets close at night and weekends, and the feed freezes at the last value.");
     if (d !== null && d < 0) risks.push("You are paying a premium over official value. The gap can close against you.");
