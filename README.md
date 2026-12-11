@@ -17,7 +17,7 @@ Every suggestion carries a why card: why this stock in plain words, why now with
 ## Judge verification in five minutes
 
 1. Open the live site: https://goodluckigweze.github.io/clearbid/ No build step, no keys, no wallet. Source: https://github.com/Goodluckigweze/clearbid
-2. Confirm the badge says LIVE FEEDS with a token count. Verified 11 Dec 2026 evening: 498 tokenised stocks from Coinbase, 13 with Chainlink NAV, pool depth from DexScreener. If a feed is blocked the badge says SEED SNAPSHOT with the capture date, in plain words.
+2. Confirm the badge says LIVE DATA with a token count and fetched time. Verified 11 Dec 2026 evening: 498 tokenised stocks from Coinbase, 13 with Chainlink NAV, pool depth live from DexScreener. Coinbase sends no CORS header, so reference data is refreshed server side into data.json every 30 minutes by GitHub Actions and loaded from this origin. If that file cannot load, the badge says SEED SNAPSHOT with the capture date, in plain words.
 3. Read the top ranked pick. Check the discount against pool price and NAV, the safe size against pool depth, and the why card.
 4. In the oracle, press Try a copycat address. BLOCK, with the reason. Press Try canonical NVDAc. It fills the contract address, because a symbol alone never clears. Five checks listed, pass or fail.
 5. Press the kill switch. Every approval disables. Set an allowlist and watch off list picks block.
@@ -26,7 +26,7 @@ Every suggestion carries a why card: why this stock in plain words, why now with
 
 ## What is live and what is seed
 
-Live: Coinbase Tokenized Stocks API for canonical contracts, supply, multiplier, pause state, Chainlink NAV with timestamp, and corporate actions. DexScreener for pool price, depth and volume. Refresh every two minutes.
+Live: Coinbase Tokenized Stocks API for canonical contracts, supply, multiplier, pause state, Chainlink NAV with timestamp, and corporate actions, refreshed server side into data.json every 30 minutes because the API sends no CORS header for browsers. DexScreener pool price and depth are read live in the browser. The page rechecks every two minutes and shows the reference data fetched time.
 Seed: only if a feed is blocked, a labelled snapshot of the 13 NAV tokens captured 11 Dec 2026 evening WAT, with real prices and depth from that moment.
 Paper: positions, approvals and money. ClearBid holds no keys, signs nothing, moves no funds.
 Supply growth is measured since your first visit and stored locally. It is not presented as market history.

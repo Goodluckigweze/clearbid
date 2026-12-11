@@ -1,0 +1,7 @@
+{
+  "badge": "SEED SNAPSHOT 11 DEC 2026",
+  "picks": 13,
+  "verdict": "CLEAR NVDAc\n\nCanonical, live, fresh enough, and sized safely.\n\nPASS\tCanonical contract\t0xb20000000000000000000078ee7ce2fE4908108C\nPASS\tPaused features\tnone paused\nPASS\tMultiplier\t1.000538 shares per t",
+  "audit": "2026-12-11T20:32:27.973Z oracle 0x0000000000 BLOCK #8f7ef8f5\n2026-12-11T20:32:29.069Z oracle NVDAc CLEAR #167237ab\n2026-12-11T20:32:30.170Z approve NVDAc paper $500 #caf3c409\n2026-12-11T20:32:32.059Z kill on #85a4d59c",
+  "paper": "Symbol\tEntry\tNow, NAV\tMove\tWhen\nNVDAc\t$128.41\t$128.63\t+0.17%\t2026-12-11 20:32"
+}
