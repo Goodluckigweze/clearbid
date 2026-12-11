@@ -1,0 +1,10 @@
+demo/brakedesk-demo.mp4
+demo/clearbid-demo.mp4
+demo/frames/
+demo/clearbid-frames/
+demo/clearbid-audio/
+demo/*.txt
+demo/*.png
+demo/voiceover.mp3
+demo/make_video.py
+demo/make_clearbid_video.py

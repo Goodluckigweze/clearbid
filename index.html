@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.coinbase.com https://api.dexscreener.com; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClearBid. Check before you bid.</title>
+<style>
+:root{--bg:#070b16;--card:#101830;--card2:#0c1329;--line:#24335c;--txt:#eef2ff;--mut:#9fb0d0;--blue:#0052ff;--grn:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px 70px}
+h1{font-size:44px;line-height:1.05;margin:8px 0}h2{margin:34px 0 12px;font-size:24px}h3{margin:0 0 6px}
+.kicker{color:#7aa2ff;font-weight:700;letter-spacing:.14em;font-size:13px}
+.sub{color:var(--mut);max-width:760px;font-size:18px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.safe,.live{background:#052e16;color:#4ade80}.watch,.seed{background:#3a2a05;color:#fbbf24}.trap{background:#3b0a0a;color:#f87171}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card p{color:var(--mut);margin:8px 0}.nums{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+.num b{display:block;font-size:20px}.num span{color:var(--mut);font-size:12px}
+button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+button.danger{background:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+input{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;width:100%}
+label{color:var(--mut);font-size:13px;display:block;margin:10px 0 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.row{grid-template-columns:1fr}h1{font-size:34px}}
+.why{background:var(--card2);border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;margin:12px 0}
+.why p{margin:6px 0}.small{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.verdict{font-size:28px;font-weight:900}.CLEAR{color:var(--grn)}.BLOCK{color:var(--red)}
+.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+footer{color:var(--mut);margin-top:44px;font-size:14px}
+</style></head><body><div class="wrap">
+<div class="kicker">CLEARBID · BASE STOCKS MAXXING · AGENTIC STOCK FINANCE</div>
+<h1>Check before you bid.</h1>
+<p class="sub">A research agent for tokenised stocks that explains every pick in plain words, an oracle that verifies the contract before any trade, and guardrails that refuse traps. Alerts, not orders. You approve everything. Paper only, no keys, no real funds.</p>
+<p><span id="feedBadge" class="pill seed">LOADING FEEDS</span> <span id="feedNote" class="small"></span></p>
+<h2>Your mandate</h2>
+<div class="card"><div class="row">
+<div><label>Per trade cap, USD</label><input id="cap" type="number" value="500" min="10">
+<label>Daily cap, USD</label><input id="daily" type="number" value="1000" min="10"></div>
+<div><label>Allowlist, comma separated. Empty means all.</label><input id="allow" placeholder="NVDAc, AAPLc, GOOGLc">
+<label>Kill switch</label><button id="kill" class="danger">Kill switch: OFF</button>
+<p class="small">The agent proposes. Only you approve. The kill switch stops every proposal instantly.</p></div>
+</div></div>
+<h2>Ranked picks, with the why</h2>
+<p class="small">Ranked by discount to official value, pool depth, pending dividend or split, supply growth since your first visit, and value freshness. A ranking heuristic, not a price prediction. No why, no suggestion.</p>
+<div id="picks" class="grid"></div>
+<h2>Pre-trade oracle</h2>
+<div class="card">
+<p class="small">Paste a contract address or symbol. Copycat tokens share tickers with real ones. The oracle checks the official Coinbase list, pause state, multiplier, official value age and safe size.</p>
+<div class="row"><input id="q" placeholder="0x... or NVDAc"><button id="check">Run oracle check</button></div>
+<p><button class="ghost" id="demoCopycat">Try a copycat address</button> <button class="ghost" id="demoReal">Try canonical NVDAc</button></p>
+<div id="verdict"></div></div>
+<h2>Paper track record</h2>
+<div class="card"><p class="small">Starts today, in your browser. No backtest claims, no cherry picking. Approved picks are paper positions marked against official value. Losses stay on screen.</p>
+<div id="paper"></div></div>
+<h2>Audit log</h2>
+<div class="card"><div id="audit" class="small">No verdicts yet.</div>
+<p><button class="ghost" id="exportLog">Export audit JSON</button></p></div>
+<footer>Feeds: Coinbase Tokenized Stocks API for canonical contracts, multiplier, pause state, Chainlink NAV and corporate actions. DexScreener for pool price and depth. NAV is the official tracked value of the share. Multiplier is how many shares one token represents. Liquidity is money in the pool. Research only, not financial advice. Tokenised stocks are certificates over custodied shares, not available to US users.</footer>
+</div>
+<script src="engine.js"></script>
+<script>
+const E=window.ClearBid;
+const SEED=[
+{"symbol":"ANTc","name":"Anthropic, PBC","contract_address":"0xb20000000000000000000016e38FD364d271Ba28","total_supply":13502.19,"multiplier":1,"nav_price":121.18,"nav_price_updated_at":"2026-12-11T20:03:18Z","poolPrice":121.34,"liquidityUsd":91694},
+{"symbol":"CRCLc","name":"Circle Internet Group Inc.","contract_address":"0xB20000000000000000000019f6E7C675b73C2e4D","total_supply":4889.95,"multiplier":1,"nav_price":44.48545,"nav_price_updated_at":"2026-12-11T19:26:05Z","poolPrice":44.54,"liquidityUsd":9741},
+{"symbol":"TSLAc","name":"Tesla Inc.","contract_address":"0xb2000000000000000000001e800a7f5189430cD0","total_supply":6637.26,"multiplier":1,"nav_price":350.4702,"nav_price_updated_at":"2026-12-11T18:47:17Z","poolPrice":350.35,"liquidityUsd":40268},
+{"symbol":"GOOGLc","name":"Alphabet Inc.","contract_address":"0xb2000000000000000000002D0BA3164cc74f58B7","total_supply":42360.37,"multiplier":1.000377,"nav_price":268.096,"nav_price_updated_at":"2026-12-11T16:44:43Z","poolPrice":267.63,"liquidityUsd":1774584},
+{"symbol":"SNDKc","name":"Sandisk Corporation","contract_address":"0xb200000000000000000000397293Cb8cda9a10c5","total_supply":2877.66,"multiplier":8,"nav_price":686.6804,"nav_price_updated_at":"2026-12-11T19:56:22Z","poolPrice":685.52,"liquidityUsd":1074827},
+{"symbol":"MSTRc","name":"Strategy Inc.","contract_address":"0xb2000000000000000000004884b426556b92883d","total_supply":30104.98,"multiplier":1,"nav_price":60.694,"nav_price_updated_at":"2026-12-11T19:26:00Z","poolPrice":61.11,"liquidityUsd":78857},
+{"symbol":"INTCc","name":"Intel Corporation","contract_address":"0xB2000000000000000000004AFF16039bA04bdFBc","total_supply":2906.75,"multiplier":1,"nav_price":54.533,"nav_price_updated_at":"2026-12-11T20:02:27Z","poolPrice":54.69,"liquidityUsd":10363},
+{"symbol":"NVDAc","name":"NVIDIA Corporation","contract_address":"0xb20000000000000000000078ee7ce2fE4908108C","total_supply":107948.03,"multiplier":1.000538,"nav_price":128.634,"nav_price_updated_at":"2026-12-11T19:29:25Z","poolPrice":128.41,"liquidityUsd":4075713},
+{"symbol":"SPCXc","name":"Space Exploration Technologies Corp.","contract_address":"0xb2000000000000000000007b9fcbd005511aCBd5","total_supply":34715.33,"multiplier":1,"nav_price":140.63,"nav_price_updated_at":"2026-12-11T19:22:12Z","poolPrice":140.87,"liquidityUsd":1212626},
+{"symbol":"METAc","name":"Meta Platforms Inc.","contract_address":"0xb2000000000000000000008bC8786B856E61707C","total_supply":9431.38,"multiplier":1.000314,"nav_price":684.474,"nav_price_updated_at":"2026-12-11T16:26:36Z","poolPrice":681.85,"liquidityUsd":1168959},
+{"symbol":"MSFTc","name":"Microsoft Corporation","contract_address":"0xB200000000000000000000Ab99cFa739E253872B","total_supply":2760.31,"multiplier":1.001393,"nav_price":441.769,"nav_price_updated_at":"2026-12-11T15:48:38Z","poolPrice":441.36,"liquidityUsd":380041},
+{"symbol":"AAPLc","name":"Apple Inc.","contract_address":"0xb200000000000000000000C2e324d24d7eEcd1fb","total_supply":7158.59,"multiplier":1.0005,"nav_price":341.381,"nav_price_updated_at":"2026-12-11T16:28:14Z","poolPrice":340.61,"liquidityUsd":291293},
+{"symbol":"AMZNc","name":"Amazon.com Inc.","contract_address":"0xb200000000000000000000d9192b6B456483C2E8","total_supply":11739.5,"multiplier":1,"nav_price":253.02,"nav_price_updated_at":"2026-12-11T17:26:14Z","poolPrice":252.36,"liquidityUsd":28206}];
+let tokens=[],audit=[],killSwitch=false;
+const todayKey=()=>new Date().toISOString().slice(0,10);
+function spentToday(){try{const r=JSON.parse(localStorage.getItem("clearbid_spent")||"{}");
+return r.date===todayKey()&&Number.isFinite(r.usd)&&r.usd>0?r.usd:0;}catch(e){return 0;}}
+function addSpent(usd){localStorage.setItem("clearbid_spent",JSON.stringify({date:todayKey(),usd:spentToday()+usd}));}
+const $=id=>document.getElementById(id);
+const esc=E.escapeHtml;
+const mandate=()=>{const cap=parseFloat($("cap").value),daily=parseFloat($("daily").value);
+return{perTradeCap:Number.isFinite(cap)&&cap>0?cap:0,dailyCap:Number.isFinite(daily)&&daily>0?daily:0,
+allowlist:$("allow").value.split(",").map(s=>s.trim().toUpperCase()).filter(Boolean),killSwitch};};
+function log(entry){const prev=audit.length?audit[audit.length-1].hash:"0";
+const rec={...entry,at:new Date().toISOString(),prev};rec.hash=E.hashChain(prev,rec);audit.push(rec);
+$("audit").innerHTML=audit.map(a=>`<div class="mono">${esc(a.at)} ${esc(a.type)} ${esc(a.symbol||"")} ${esc(a.result||"")} #${esc(a.hash)}</div>`).join("");}
+async function loadLive(){
+const base="https://api.coinbase.com/v1/tokenized-stocks";let all=[],page=null;
+for(let i=0;i<6;i++){const u=base+"?limit=100"+(page?`&page_token=${encodeURIComponent(page)}`:"");
+const r=await fetch(u);if(!r.ok)throw new Error("coinbase "+r.status);const d=await r.json();
+if(!Array.isArray(d.tokens))throw new Error("bad feed");all=all.concat(d.tokens.filter(t=>t&&/^0x[0-9a-fA-F]{40}$/.test(t.contract_address||"")&&typeof t.symbol==="string"));
+page=typeof d.next_page_token==="string"?d.next_page_token:null;if(!page)break;}
+const caR=await fetch(base+"/corporate-actions");if(!caR.ok)throw new Error("actions "+caR.status);
+const ca=await caR.json();const pending={};
+(Array.isArray(ca.corporate_actions)?ca.corporate_actions:[]).forEach(a=>{if(a&&typeof a.status==="string"&&a.status.includes("ANNOUNCED")&&typeof a.symbol==="string")pending[a.symbol]={description:String(a.description||"corporate action")};});
+const nav=all.filter(t=>t.nav_price);
+const dexR=await fetch("https://api.dexscreener.com/tokens/v1/base/"+nav.map(t=>t.contract_address).join(","));
+if(!dexR.ok)throw new Error("dex "+dexR.status);const pairs=await dexR.json();
+const best={};(Array.isArray(pairs)?pairs:[]).forEach(p=>{const addr=(p.baseToken?.address||"").toLowerCase();
+if(!/^0x[0-9a-f]{40}$/.test(addr))return;
+if(!best[addr]||(p.liquidity?.usd||0)>(best[addr].liquidity?.usd||0))best[addr]=p;});
+let first={};try{const f=JSON.parse(localStorage.getItem("clearbid_supply")||"{}");if(f&&typeof f==="object"&&!Array.isArray(f))first=f;}catch(e){}
+const seen={};
+tokens=all.map(t=>{const p=best[t.contract_address.toLowerCase()];if(Number.isFinite(t.total_supply)&&t.total_supply>0)seen[t.symbol]=t.total_supply;
+return{...t,poolPrice:p&&Number.isFinite(+p.priceUsd)&&+p.priceUsd>0?+p.priceUsd:null,liquidityUsd:p&&Number.isFinite(p.liquidity?.usd)&&p.liquidity.usd>0?p.liquidity.usd:null,pendingAction:pending[t.symbol]||null,
+supplyGrowthPct:Number.isFinite(first[t.symbol])&&first[t.symbol]>0&&Number.isFinite(t.total_supply)?(t.total_supply-first[t.symbol])/first[t.symbol]*100:0};});
+if(!Object.keys(first).length)localStorage.setItem("clearbid_supply",JSON.stringify(seen));
+$("feedBadge").textContent="LIVE FEEDS";$("feedBadge").className="pill live";
+$("feedNote").textContent=all.length+" tokenised stocks from Coinbase, "+nav.length+" with Chainlink NAV, pool depth from DexScreener, refreshed "+new Date().toLocaleTimeString()+".";}
+function render(){const m=mandate();
+const ranked=tokens.filter(t=>t.nav_price).map(t=>({...t,now:Date.now()})).sort((a,b)=>E.score(b).total-E.score(a).total);
+$("picks").innerHTML=ranked.map(t=>{const w=E.whyCard(t,m);
+const g=E.guardrail({symbol:t.symbol,usd:Math.min(m.perTradeCap,w.safeSizeUsd||m.perTradeCap),liquidityUsd:t.liquidityUsd},m,spentToday());
+return `<div class="card"><h3>${esc(t.symbol)} <span class="pill ${esc(w.label)}">${esc(w.label.toUpperCase())}</span></h3><p>${esc(t.name||"")}</p>
+<div class="nums"><div class="num"><b>${w.score}</b><span>score</span></div>
+<div class="num"><b>${w.discountPct===null?"n/a":w.discountPct.toFixed(2)+"%"}</b><span>discount to NAV</span></div>
+<div class="num"><b>$${w.safeSizeUsd.toLocaleString()}</b><span>safe size</span></div>
+<div class="num"><b>${w.navAgeHours===null?"n/a":w.navAgeHours.toFixed(1)+"h"}</b><span>NAV age</span></div></div>
+<div class="why"><p><b>Why this stock.</b> ${esc(w.plain)}</p><p><b>Why now.</b> ${esc(w.whyNow.join(" "))}</p>
+<p><b>What could go wrong.</b> ${esc(w.risks.join(" "))}</p><p><b>Exit rule.</b> ${esc(w.exitRule)}</p>
+<p class="small">${esc(w.terms)}</p></div>
+<p class="small">Guardrail: ${g.ok?"CLEAR":"BLOCKED, "+esc(g.rule)}. ${esc(g.detail)}</p>
+<button ${g.ok&&w.label!=="trap"?"":"disabled"} data-approve="${esc(t.contract_address)}">Approve paper trade</button>
+<button class="ghost" data-reject="${esc(t.contract_address)}">Reject</button></div>`;}).join("");renderPaper();}
+function paper(){try{const r=JSON.parse(localStorage.getItem("clearbid_paper")||"[]");
+return Array.isArray(r)?r.filter(x=>x&&typeof x.symbol==="string"&&Number.isFinite(x.entry)&&x.entry>0&&typeof x.at==="string"):[];}catch(e){return[];}}
+function renderPaper(){const rows=paper();
+if(!rows.length){$("paper").innerHTML="<p class='small'>No paper positions yet. Approve a pick and it is recorded with entry price and time.</p>";return;}
+$("paper").innerHTML="<table><tr><th>Symbol</th><th>Entry</th><th>Now, NAV</th><th>Move</th><th>When</th></tr>"+
+rows.map(r=>{const t=tokens.find(x=>x.symbol===r.symbol);const cur=t?.nav_price||r.entry;const mv=(cur-r.entry)/r.entry*100;
+return `<tr><td>${esc(r.symbol)}</td><td>$${r.entry.toFixed(2)}</td><td>$${cur.toFixed(2)}</td><td>${mv>=0?"+":""}${mv.toFixed(2)}%</td><td>${esc(r.at.slice(0,16).replace("T"," "))}</td></tr>`}).join("")+"</table>";}
+function approve(addr){const t=tokens.find(x=>x.contract_address.toLowerCase()===String(addr).toLowerCase());
+if(!t)return;const m=mandate();const w=E.whyCard({...t,now:Date.now()},m);
+const usd=Math.min(m.perTradeCap,w.safeSizeUsd);
+const g=E.guardrail({symbol:t.symbol,usd,liquidityUsd:t.liquidityUsd},m,spentToday());
+if(!g.ok||w.label==="trap"||!(usd>0)){log({type:"approve-blocked",symbol:t.symbol,result:g.rule});render();return;}
+const rows=paper();rows.push({symbol:t.symbol,entry:t.poolPrice||t.nav_price,at:new Date().toISOString(),usd});
+localStorage.setItem("clearbid_paper",JSON.stringify(rows));addSpent(usd);
+log({type:"approve",symbol:t.symbol,result:"paper $"+usd});render();}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-approve]"),r=e.target.closest("[data-reject]");
+if(a)approve(a.dataset.approve);
+if(r){const t=tokens.find(x=>x.contract_address.toLowerCase()===r.dataset.reject.toLowerCase());
+log({type:"reject",symbol:t?t.symbol:"unknown",result:"user"});}});
+$("kill").onclick=()=>{killSwitch=!killSwitch;$("kill").textContent="Kill switch: "+(killSwitch?"ON":"OFF");log({type:"kill",result:killSwitch?"on":"off"});render();};
+["cap","daily","allow"].forEach(id=>$(id).oninput=render);
+$("check").onclick=()=>{const v=E.oracleVerdict($("q").value,tokens.map(t=>({...t,now:Date.now()})),mandate());
+log({type:"oracle",symbol:v.symbol||$("q").value.slice(0,12),result:v.verdict});
+$("verdict").innerHTML=`<p class="verdict ${esc(v.verdict)}">${esc(v.verdict)}${v.symbol?" "+esc(v.symbol):""}</p><p>${esc(v.reason)}</p>`+
+(v.checks?"<table>"+v.checks.map(c=>`<tr><td>${c.ok?"PASS":"FAIL"}</td><td>${esc(c.name)}</td><td class="mono">${esc(c.detail)}</td></tr>`).join("")+"</table>":"");};
+$("demoCopycat").onclick=()=>{$("q").value="0x000000000000000000000000000000000000dead";$("check").click();};
+$("demoReal").onclick=()=>{const t=tokens.find(x=>x.symbol==="NVDAc");$("q").value=t?t.contract_address:"NVDAc";$("check").click();};
+$("exportLog").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:"application/json"}));a.download="clearbid-audit.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+(async()=>{try{await loadLive();}catch(e){tokens=SEED;$("feedBadge").textContent="SEED SNAPSHOT 11 DEC 2026";
+$("feedNote").textContent="Live feed blocked. Labelled snapshot captured 11 Dec 2026 evening WAT.";}
+render();setInterval(async()=>{try{await loadLive();render();}catch(e){}},120000);})();
+</script></body></html>
