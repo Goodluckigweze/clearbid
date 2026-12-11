@@ -9,3 +9,5 @@ demo/voiceover.mp3
 demo/make_video.py
 demo/make_clearbid_video.py
 .github/workflows/refresh-data.yml
+demo/live-work/
+demo/live-audio/

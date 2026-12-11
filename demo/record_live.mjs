@@ -153,8 +153,8 @@ await scrollTo("#audit"); await highlight("#audit"); await shot("scene7-audit");
 // Scene 8: kill switch refusal
 await evalJs(`window.scrollTo(0,0);document.getElementById('kill').click()`);
 await sleep(400);
-await evalJs(`(()=>{const c=document.querySelector('#picks .card');c.scrollIntoView({block:'start'});window.scrollBy(0,-14);})()`);
-await highlight("#picks .card"); await shot("scene8-killswitch");
+await evalJs(`(()=>{const b=document.querySelector('#picks .card [data-approve]');b.scrollIntoView({block:'center'});})()`);
+await highlight("#picks .card [data-approve]"); await shot("scene8-killswitch");
 
 const state = await evalJs(`({badge:document.getElementById('feedBadge').textContent,
  picks:document.querySelectorAll('#picks .card').length,
