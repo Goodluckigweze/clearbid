@@ -27,11 +27,13 @@ const payload = {
 };
 const hash = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
 const out = new URL("../data.json", import.meta.url).pathname;
+let preserved = {};
 if (existsSync(out)) {
   try {
     const old = JSON.parse(readFileSync(out, "utf8"));
+    if (old.coingecko) preserved.coingecko = old.coingecko;
     if (old.hash === hash) { console.log("unchanged", hash.slice(0, 12)); process.exit(0); }
   } catch {}
 }
-writeFileSync(out, JSON.stringify({ fetched_at: new Date().toISOString(), hash, ...payload }));
+writeFileSync(out, JSON.stringify({ fetched_at: new Date().toISOString(), hash, ...payload, ...preserved }));
 console.log("wrote", all.length, "tokens,", payload.corporate_actions.length, "corporate actions");
